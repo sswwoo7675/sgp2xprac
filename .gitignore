@@ -1,0 +1,14 @@
+# Root txt files
+/*.txt
+
+# Spec folder
+spec/
+
+# Build output
+target/
+
+# IDE
+.idea/
+
+# Claude settings
+.claude/

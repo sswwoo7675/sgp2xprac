@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  pom.xml
+  eUICC Simulator 빌드 디스크립터 (Maven 3.9.x + Java 21)
+
+  의존성 선택 이유:
+    spring-boot-starter-web    : ES10a/b/c REST 엔드포인트 노출
+    bcprov-jdk18on             : ECDSA P-256, ECIES, AES — SGP.22 암호화 전부 여기서
+    bcpkix-jdk18on             : X.509 인증서 생성·파싱, CRL 처리
+    lombok                     : 도메인 VO boilerplate 제거
+    spring-boot-starter-test   : JUnit 5 + Mockito + MockMvc 포함
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Spring Boot BOM — 의존성 버전 관리 일원화 -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.euicc</groupId>
+    <artifactId>euicc-simulator</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>euicc-simulator</name>
+    <description>SGP.22 eUICC Simulator — Phase 1: PKI Foundation</description>
+
+    <properties>
+        <!-- Java 21 명시: Record, Sealed Class, Virtual Thread 등 최신 기능 사용 -->
+        <java.version>21</java.version>
+        <!--
+          Bouncy Castle 1.78.1
+          jdk18on 변형을 쓰는 이유: JDK 11+ 전용으로 최적화,
+          불필요한 JDK8 호환 코드가 없어 classpath 가 가벼움.
+        -->
+        <bouncycastle.version>1.78.1</bouncycastle.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- ── Spring Web ───────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- ── Bouncy Castle 암호화 엔진 ───────────────────────── -->
+        <!--
+          bcprov: 암호화 Provider
+            - KeyPairGenerator (P-256 ECDSA 키쌍)
+            - Signature (SHA256withECDSA)
+            - Cipher (ECIES, AES)
+            - SecureRandom (eUICC Challenge 생성)
+        -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
+        </dependency>
+        <!--
+          bcpkix: PKI 유틸리티
+            - X509v3CertificateBuilder (X.509 인증서 생성)
+            - JcaContentSignerBuilder (인증서 서명)
+            - JcaX509CertificateConverter (BC Certificate → JCE Certificate)
+            - X509CRLHolder (CRL 파싱)
+        -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
+        </dependency>
+
+        <!-- ── Lombok ───────────────────────────────────────────── -->
+        <!-- 컴파일 타임에만 필요 (런타임 불필요) -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ── Test ─────────────────────────────────────────────── -->
+        <!-- JUnit 5, Mockito, MockMvc, AssertJ 포함 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Lombok 은 런타임 불필요이므로 fat-jar 에서 제외 -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

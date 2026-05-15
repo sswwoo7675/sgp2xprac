@@ -1,0 +1,41 @@
+# ============================================================
+# application.yml
+# eUICC Simulator 런타임 설정
+# ============================================================
+
+spring:
+  application:
+    name: euicc-simulator
+
+server:
+  # LPA 가 ES10a/b/c 를 호출할 포트.
+  # 실제 스펙에서는 APDU over 물리 인터페이스이지만,
+  # 시뮬레이터는 HTTP REST 로 노출한다.
+  port: 8090
+
+# ── eUICC 시뮬레이터 자체 설정 ────────────────────────────
+euicc:
+  # EID: eUICC 식별자 (SGP.29 형식, 32자리 hex)
+  # 실제 환경에서는 EUM 제조 시 유일하게 부여됨.
+  # 프로토타입에서는 고정값 사용.
+  eid: 89049032123451234512345678901234
+
+  # Root SM-DS 주소 (eUICC 에 사전 탑재된 기본값)
+  # SGP.21 스펙: eUICC 는 반드시 Root SM-DS 주소를 내장해야 함.
+  root-sm-ds-address: testrootsmds.example.com
+
+  # 최대 설치 가능 프로파일 수 (ISD-P 개수 제한)
+  max-profiles: 8
+
+  pki:
+    # 인증서 유효기간 (일 단위)
+    # CI 루트: 20년, EUM CA: 10년, eUICC 단말: 10년
+    ci-validity-days: 7300
+    eum-validity-days: 3650
+    euicc-validity-days: 3650
+
+logging:
+  level:
+    com.euicc.simulator: DEBUG
+    # Bouncy Castle 내부 로그는 INFO 로 제한 (너무 verbose)
+    org.bouncycastle: INFO
